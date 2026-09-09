@@ -3,7 +3,13 @@ import { getHashPercentage } from "../utils/hash.js";
 
 export const createFlag = async (req, res) => {
   try {
-    const flag = await Flag.create(req.body);
+    const { name, description, isEnabled, rolloutPercentage } = req.body;
+    const flag = await Flag.create({
+      name,
+      description,
+      isEnabled,
+      rolloutPercentage
+    });
     res.status(201).json(flag);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -21,7 +27,12 @@ export const getFlags = async (req, res) => {
 
 export const updateFlag = async (req, res) => {
   try {
-    const flag = await Flag.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const { name, description, isEnabled, rolloutPercentage } = req.body;
+    const flag = await Flag.findByIdAndUpdate(
+      req.params.id, 
+      { name, description, isEnabled, rolloutPercentage }, 
+      { new: true, runValidators: true }
+    );
     res.status(200).json(flag);
   } catch (err) {
     res.status(400).json({ error: err.message });

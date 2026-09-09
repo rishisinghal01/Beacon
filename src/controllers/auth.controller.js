@@ -5,6 +5,7 @@ import config from "../config/config.js";
 // agr merko ye lgra h ki m to refresh token se bhi data leke verify krva sakte h ti
 
 import sessionModel from "../models/session.model.js";
+import bcrypt from "bcrypt";
 
 
 async function register(req, res) {
@@ -21,15 +22,10 @@ async function register(req, res) {
             });
         }
 
-        const hashedPassword = crypto
-            .createHash("sha256")
-            .update(password)
-            .digest("hex");
-
         const newUser = new userModel({
             username,
             email,
-            password: hashedPassword
+            password
         });
 
         await newUser.save();
@@ -37,7 +33,7 @@ async function register(req, res) {
 
         const refreshtoken = jwt.sign(
             { id: newUser._id },
-            config.jwtSecret,
+            config.jwtRefreshSecret,
             { expiresIn: "7d" }
         );
 
@@ -69,7 +65,7 @@ async function register(req, res) {
                 id: newUser._id,
                 sessionId: session._id
             },
-            config.jwtSecret,
+            config.jwtAccessSecret,
             { expiresIn: "15m" }
         );
 
@@ -103,13 +99,9 @@ async function login(req, res) {
         }
 
 
-        const hashedPassword = crypto
-            .createHash("sha256")
-            .update(password)
-            .digest("hex");
+        const isValidPassword = await bcrypt.compare(password, user.password);
 
-
-        if (hashedPassword !== user.password) {
+        if (!isValidPassword) {
             return res.status(400).json({
                 message: "Invalid password"
             });
@@ -118,7 +110,7 @@ async function login(req, res) {
 
         const refreshtoken = jwt.sign(
             { id: user._id },
-            config.jwtSecret,
+            config.jwtRefreshSecret,
             { expiresIn: "7d" }
         );
 
@@ -146,7 +138,7 @@ async function login(req, res) {
                 id: user._id,
                 sessionId: session._id
             },
-            config.jwtSecret,
+            config.jwtAccessSecret,
             { expiresIn: "15m" }
         );
 
@@ -241,7 +233,7 @@ async function refreshToken(req, res) {
         // isko refresh token rotation bolte h
         const refreshtoken = jwt.sign(
             { id: req.userId },
-            config.jwtSecret,
+            config.jwtRefreshSecret,
             { expiresIn: "7d" }
         );
 
@@ -268,7 +260,7 @@ async function refreshToken(req, res) {
                 id: req.userId,
                 sessionId: newSession._id
             },
-            config.jwtSecret,
+            config.jwtAccessSecret,
             { expiresIn: "15m" }
         );
 
@@ -313,7 +305,7 @@ async function logout(req, res) {
 
         const decoded = jwt.verify(
             refreshToken,
-            config.jwtSecret
+            config.jwtRefreshSecret
         );
 
 

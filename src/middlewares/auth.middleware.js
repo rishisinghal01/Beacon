@@ -14,7 +14,7 @@ async function authRefresh(req, res, next) {
 
         const decoded = jwt.verify(
             refreshToken,
-            config.jwtSecret
+            config.jwtRefreshSecret
         );
 
         req.userId = decoded.id;

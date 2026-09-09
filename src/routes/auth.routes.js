@@ -27,7 +27,7 @@ router.get(
     authMiddlewar.authRefresh,
     authcontroller.getDetails
 );
-router.get("/refresh-token",authMiddlewar.authRefresh,authcontroller.refreshToken)
-router.get("/logout",authMiddlewar.authRefresh,authcontroller.logout)
-router.get("/logout-all-devices",authMiddlewar.authRefresh,authcontroller.logoutalldevices)
+router.post("/refresh-token",authMiddlewar.authRefresh,authcontroller.refreshToken)
+router.post("/logout",authMiddlewar.authRefresh,authcontroller.logout)
+router.post("/logout-all-devices",authMiddlewar.authRefresh,authcontroller.logoutalldevices)
 export default router;
