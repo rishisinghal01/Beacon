@@ -1,10 +1,23 @@
 import mongoose from "mongoose";
 
+const flagRuleSchema = new mongoose.Schema({
+  attribute: { type: String }, // e.g., 'country'
+  operator: { type: String, enum: ["equals", "contains", "in"] },
+  value: { type: mongoose.Schema.Types.Mixed },
+  segmentId: { type: mongoose.Schema.Types.ObjectId, ref: "Segment" },
+  action: { type: Boolean, required: true }
+}, { _id: false });
+
 const environmentConfigSchema = new mongoose.Schema({
   enabled: { type: Boolean, default: false },
   defaultValue: { type: Boolean, default: false },
   rolloutPercentage: { type: Number, default: 0, min: 0, max: 100 },
-  rules: { type: Array, default: [] }
+  explicitTargets: {
+    type: Map,
+    of: Boolean,
+    default: {}
+  },
+  rules: [flagRuleSchema]
 }, { _id: false });
 
 const flagSchema = new mongoose.Schema({
