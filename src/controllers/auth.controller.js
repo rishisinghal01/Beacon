@@ -2,7 +2,6 @@ import userModel from "../models/user.model.js";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
-// agr merko ye lgra h ki m to refresh token se bhi data leke verify krva sakte h ti
 
 import sessionModel from "../models/session.model.js";
 import bcrypt from "bcrypt";
@@ -115,8 +114,6 @@ async function login(req, res) {
         );
 
 
-        // har login par new refresh token bnega
-        // aur us refresh token ki new session database me create hogi
 
         const refreshTokenHash = crypto
             .createHash("sha256")
@@ -192,19 +189,15 @@ async function getDetails(req, res) {
 async function refreshToken(req, res) {
     try {
 
-        // middleware already check kar chuka h ki
-        // refresh token exist karta h aur JWT valid h
         const oldRefreshToken = req.cookies.token;
 
 
-        // database me humne refresh token ko hash karke store kiya tha
         const oldRefreshTokenHash = crypto
             .createHash("sha256")
             .update(oldRefreshToken)
             .digest("hex");
 
 
-        // ab check karenge ki refresh token ki session valid hai ya nahi
         const session = await sessionModel.findOne({
             user: req.userId,
             refershToken: oldRefreshTokenHash,
@@ -219,8 +212,6 @@ async function refreshToken(req, res) {
         }
 
 
-        // yaha purana refresh token revoke kar rahe h
-        // taki purana refresh token dobara use na ho sake
         await sessionModel.findByIdAndUpdate(
             session._id,
             {
@@ -229,8 +220,6 @@ async function refreshToken(req, res) {
         );
 
 
-        // ab new refresh token generate kar rahe h
-        // isko refresh token rotation bolte h
         const refreshtoken = jwt.sign(
             { id: req.userId },
             config.jwtRefreshSecret,
@@ -244,7 +233,6 @@ async function refreshToken(req, res) {
             .digest("hex");
 
 
-        // new refresh token ke liye new session create kar rahe h
         const newSession = await sessionModel.create({
             user: req.userId,
             refershToken: refreshTokenHash,
@@ -254,7 +242,6 @@ async function refreshToken(req, res) {
         });
 
 
-        // ab new access token generate hoga
         const accesstoken = jwt.sign(
             {
                 id: req.userId,
@@ -315,8 +302,6 @@ async function logout(req, res) {
             .digest("hex");
 
 
-        // mtlb ab ye exact session ka refresh token revoke ho gya h
-        // to ab ye refresh token use nhi hoga
         await sessionModel.findOneAndUpdate(
             {
                 user: decoded.id,

@@ -12,7 +12,6 @@ const environmentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Ensure a project only has one environment with a specific key
 environmentSchema.index({ projectId: 1, key: 1 }, { unique: true });
 
 export default mongoose.model("Environment", environmentSchema);

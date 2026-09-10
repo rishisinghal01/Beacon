@@ -33,7 +33,6 @@ const flagSchema = new mongoose.Schema({
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
 }, { timestamps: true });
 
-// Ensure flag key is unique within a project
 flagSchema.index({ projectId: 1, key: 1 }, { unique: true });
 
 export default mongoose.model("Flag", flagSchema);

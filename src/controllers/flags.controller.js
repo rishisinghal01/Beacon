@@ -20,7 +20,6 @@ export const createFlag = async (req, res) => {
 
 export const getFlags = async (req, res) => {
   try {
-    // If a projectId is provided in query, filter by it
     const filter = req.query.projectId ? { projectId: req.query.projectId } : {};
     const flags = await Flag.find(filter).sort({ createdAt: -1 });
     res.status(200).json(flags);
@@ -52,10 +51,8 @@ export const deleteFlag = async (req, res) => {
   }
 };
 
-// Evaluate flags for a user context
 export const evaluateFlags = async (req, res) => {
   try {
-    // Usually passed as POST body for complex context, supporting query for backwards compatibility
     const contextStr = req.query.context || req.body.context;
     let context = {};
     if (contextStr && typeof contextStr === "string") {
@@ -69,7 +66,6 @@ export const evaluateFlags = async (req, res) => {
     if (!context.key) return res.status(400).json({ error: "context.key (or userId) is required" });
     
     const environmentKey = req.query.environment || req.body.environment || "production";
-    // We should filter by projectId as well in a real SDK request
     const projectId = req.query.projectId || req.body.projectId;
     const filter = projectId ? { projectId } : {};
     
