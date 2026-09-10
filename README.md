@@ -1,65 +1,98 @@
-# Beacon (FlagForge)
+<div align="center">
+  <h1>🚀 Beacon (FlagForge)</h1>
+  <p><b>A modern, highly scalable Feature Flagging & Rollout Management System</b></p>
+  
+  ![Node.js](https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white)
+  ![Express.js](https://img.shields.io/badge/Express.js-404D59?style=for-the-badge)
+  ![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)
+  ![Redis](https://img.shields.io/badge/redis-%23DD0031.svg?style=for-the-badge&logo=redis&logoColor=white)
+  ![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
+</div>
 
-Beacon is a scalable, developer-first Feature Flagging and Rollout Management System. It allows teams to safely release, target, roll back, and monitor features in real-time without redeploying applications.
+<br/>
 
-## Features
+## 📖 Overview
 
-- **Feature Flag Management**: Create, update, and toggle feature flags instantly.
-- **Gradual Rollouts**: Safely roll out features to a percentage of users (e.g., 5%, 20%, 100%).
-- **User Segmentation**: Target specific user segments (e.g., beta testers, internal team).
-- **Secure Authentication**: Built-in JWT and refresh-token-based authentication.
-- **Environment Isolation**: Separate flags for Production, Staging, and Development.
+**Beacon** is a developer-first platform designed to decouple deployment from release. It enables engineering teams to push code to production safely and turn features on/off instantly without ever needing to redeploy or restart the servers.
 
-## Tech Stack
+Instead of relying on rigid config files, Beacon provides a dynamic evaluation engine that allows you to target specific user segments, perform A/B testing, and conduct gradual percentage rollouts (e.g., releasing a feature to only 5% of traffic).
 
-- **Backend**: Node.js, Express.js
-- **Database**: MongoDB (Mongoose)
-- **Authentication**: JWT (JSON Web Tokens), bcrypt
-- **Testing**: Vitest
+## ✨ Key Features
 
-## Getting Started
+- 🚩 **Real-time Feature Toggling**: Instantly enable or kill features across your application.
+- 🎯 **Advanced User Targeting**: Serve features to specific segments (e.g., Internal Beta Testers, Premium Users).
+- 🎲 **Gradual Rollouts**: Safely ramp up feature releases using deterministic percentage hashing.
+- 🔐 **Robust Authentication**: Secure JWT & Refresh Token rotation mechanism built-in.
+- 📝 **Audit Logging**: Comprehensive tracking of all configuration changes.
+- ⚡ **Redis Integration**: High-performance caching layer for rapid flag evaluation.
+- 📦 **Containerized**: Fully Dockerized for seamless deployment.
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+graph TD
+    A[Client App / SDK] -->|Requests Flags| B(Beacon API)
+    B --> C{Evaluation Engine}
+    C -->|Reads from Cache| D[(Redis Cache)]
+    C -->|Fallback to DB| E[(MongoDB)]
+```
+
+## 🚀 Getting Started
 
 ### Prerequisites
-
 - Node.js (v18+)
-- MongoDB running locally or a MongoDB Atlas URI
+- MongoDB
+- Redis (Optional, falls back to DB if unavailable)
+- Docker (Optional)
 
-### Installation
+### Local Development Setup
 
-1. Clone the repository:
+1. **Clone the repository**
    ```bash
    git clone https://github.com/rishisinghal01/Beacon.git
    cd Beacon
    ```
 
-2. Install dependencies:
+2. **Install dependencies**
    ```bash
    npm install
    ```
 
-3. Configure environment variables:
+3. **Configure Environment Variables**
    Copy `.env.example` to `.env` and fill in your details:
    ```bash
    cp .env.example .env
    ```
 
-4. Start the development server:
+4. **Start the server**
    ```bash
    npm run dev
    ```
 
-### Docker Setup
+### 🐳 Docker Setup (Recommended)
 
-Alternatively, you can run the application and MongoDB using Docker Compose:
+To run the entire stack (Node API, MongoDB, Redis) effortlessly:
 
 ```bash
 docker-compose up --build
 ```
+The server will be available at `http://localhost:3000`.
 
-## API Documentation
+---
 
-See the [docs/api.md](./docs/api.md) file for a detailed breakdown of available API endpoints.
+## 📡 API Documentation
 
-## License
+For a detailed breakdown of available REST endpoints, please refer to the [API Documentation](./docs/api.md).
 
+## 🧪 Testing
+
+We use Vitest for unit testing to ensure the integrity of core functionalities (Auth, Flag Evaluation).
+
+```bash
+npm run test
+```
+
+## 📄 License
 This project is licensed under the ISC License.
