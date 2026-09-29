@@ -60,7 +60,7 @@ function Nav() {
               if (item === "Bookings") hfre = "/user/rides";
               else if (item === "About Us") hfre = "/about";
               else if (item === "Contact") hfre = "/contact";
-              else if (item === "Admin Panel") hfre = "http://localhost:5173";
+              else if (item === "Admin Panel") hfre = "/admin-panel";
 
               const active = hfre == pathname;
               return (
@@ -254,7 +254,7 @@ function Nav() {
                   if (item === "Bookings") hfre = "/user/rides";
                   else if (item === "About Us") hfre = "/about";
                   else if (item === "Contact") hfre = "/contact";
-                  else if (item === "Admin Panel") hfre = "http://localhost:5173";
+                  else if (item === "Admin Panel") hfre = "/admin-panel";
 
                   const active = hfre == pathname;
                   return (

@@ -1,32 +1,41 @@
 {
-  "name": "frontend",
+  "name": "rydex",
+  "version": "0.1.0",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "dev": "PORT=3001 node server.js",
+    "build": "next build",
+    "start": "NODE_ENV=production PORT=3001 node server.js",
+    "lint": "eslint"
   },
   "dependencies": {
-    "framer-motion": "^13.1.1",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "@reduxjs/toolkit": "^2.12.0",
+    "@zegocloud/zego-uikit-prebuilt": "^2.18.0",
+    "axios": "^1.18.1",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.10.0",
+    "framer-motion": "^13.4.6",
+    "jsonwebtoken": "^9.0.3",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.26.0",
+    "mongoose": "^9.8.0",
+    "motion": "^12.42.2",
+    "next": "16.2.11",
+    "next-auth": "^5.0.0-beta.32",
+    "nodemailer": "^8.0.11",
+    "razorpay": "^2.9.8",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-leaflet": "^5.0.0",
+    "react-redux": "^9.3.0",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
-    "autoprefixer": "^10.5.4",
-    "axios": "^1.19.0",
-    "lucide-react": "^1.34.0",
-    "oxlint": "^1.79.0",
-    "postcss": "^8.5.26",
-    "recharts": "^3.10.1",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.2.2"
-  }
+    "@tailwindcss/postcss": "^4",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.11",
+    "tailwindcss": "^4"
+  },
+  "type": "module"
 }
