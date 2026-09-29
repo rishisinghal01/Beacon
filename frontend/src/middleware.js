@@ -3,7 +3,7 @@ import { auth } from "./auth";
 
 const Public_routes = ["/"];
 
-export async function proxy(req) {
+export async function middleware(req) {
   const { pathname } = req.nextUrl;
   if (
     pathname.startsWith("/_next") ||
