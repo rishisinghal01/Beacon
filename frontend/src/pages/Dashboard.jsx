@@ -30,7 +30,16 @@ export default function Dashboard() {
     e.preventDefault();
     if (!newFlagName.trim()) return;
     try {
-      await axios.post(API_URL, { name: newFlagName, description: "New feature flag created by user." });
+      const payload = {
+        projectId: "6abbde0065cf9ab2405f450b", // Hardcoded seed project for demo
+        key: newFlagName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        name: newFlagName,
+        description: "New feature flag created by user.",
+        environments: {
+          production: { enabled: false, rolloutPercentage: 0 }
+        }
+      };
+      await axios.post(API_URL, payload);
       setNewFlagName('');
       fetchFlags();
     } catch (err) {
@@ -38,20 +47,41 @@ export default function Dashboard() {
     }
   };
 
-  const handleToggle = async (id, isEnabled) => {
+  const handleToggle = async (id, currentFlag) => {
     try {
-      setFlags(flags.map(f => f._id === id ? { ...f, isEnabled: !isEnabled } : f));
-      await axios.put(`${API_URL}/${id}`, { isEnabled: !isEnabled });
+      const prodEnv = currentFlag.environments?.production || { enabled: false, rolloutPercentage: 0 };
+      const newEnabled = !prodEnv.enabled;
+      
+      const payload = {
+        ...currentFlag,
+        environments: {
+          ...currentFlag.environments,
+          production: { ...prodEnv, enabled: newEnabled }
+        }
+      };
+      
+      setFlags(flags.map(f => f._id === id ? payload : f));
+      await axios.put(`${API_URL}/${id}`, payload);
     } catch (err) {
       console.error(err);
       fetchFlags();
     }
   };
 
-  const handleRolloutChange = async (id, rolloutPercentage) => {
+  const handleRolloutChange = async (id, currentFlag, rolloutPercentage) => {
     try {
-      setFlags(flags.map(f => f._id === id ? { ...f, rolloutPercentage: Number(rolloutPercentage) } : f));
-      await axios.put(`${API_URL}/${id}`, { rolloutPercentage });
+      const prodEnv = currentFlag.environments?.production || { enabled: false, rolloutPercentage: 0 };
+      
+      const payload = {
+        ...currentFlag,
+        environments: {
+          ...currentFlag.environments,
+          production: { ...prodEnv, rolloutPercentage: Number(rolloutPercentage) }
+        }
+      };
+
+      setFlags(flags.map(f => f._id === id ? payload : f));
+      await axios.put(`${API_URL}/${id}`, payload);
     } catch (err) {
       console.error(err);
       fetchFlags();
@@ -69,7 +99,7 @@ export default function Dashboard() {
   };
 
   const filteredFlags = flags.filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()));
-  const activeFlagsCount = flags.filter(f => f.isEnabled).length;
+  const activeFlagsCount = flags.filter(f => f.environments?.production?.enabled).length;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex overflow-hidden">
@@ -203,13 +233,13 @@ export default function Dashboard() {
                     className="group bg-white rounded-xl border border-slate-200 p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] hover:border-slate-300 transition-all relative overflow-hidden"
                   >
                     {/* Active indicator bar */}
-                    <div className={`absolute left-0 top-0 bottom-0 w-1 transition-colors ${flag.isEnabled ? 'bg-emerald-500' : 'bg-slate-200'}`} />
+                    <div className={`absolute left-0 top-0 bottom-0 w-1 transition-colors ${flag.environments?.production?.enabled ? 'bg-emerald-500' : 'bg-slate-200'}`} />
                     
                     <div className="flex-1 md:pl-2">
                       <div className="flex items-center gap-3 mb-1.5">
                         <h3 className="text-lg font-bold text-slate-800">{flag.name}</h3>
-                        <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold ${flag.isEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-                          {flag.isEnabled ? 'Active' : 'Disabled'}
+                        <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-bold ${flag.environments?.production?.enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                          {flag.environments?.production?.enabled ? 'Active' : 'Disabled'}
                         </span>
                       </div>
                       <p className="text-slate-500 text-sm font-medium">{flag.description}</p>
@@ -224,15 +254,15 @@ export default function Dashboard() {
                             <Users size={12} className="text-blue-500" />
                             Rollout
                           </label>
-                          <span className="text-xs font-bold text-slate-700 bg-white px-2 py-1 rounded-md border border-slate-200 shadow-sm">{flag.rolloutPercentage}%</span>
+                          <span className="text-xs font-bold text-slate-700 bg-white px-2 py-1 rounded-md border border-slate-200 shadow-sm">{flag.environments?.production?.rolloutPercentage || 0}%</span>
                         </div>
                         <div className="relative flex items-center h-4">
                           <input 
                             type="range" 
                             min="0" 
                             max="100" 
-                            value={flag.rolloutPercentage}
-                            onChange={(e) => handleRolloutChange(flag._id, e.target.value)}
+                            value={flag.environments?.production?.rolloutPercentage || 0}
+                            onChange={(e) => handleRolloutChange(flag._id, flag, e.target.value)}
                             className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600 hover:accent-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all relative z-10"
                           />
                           {/* Custom track fill (optional, relying on accent color mostly) */}
@@ -242,13 +272,13 @@ export default function Dashboard() {
                       {/* Actions */}
                       <div className="flex items-center gap-3 md:border-l border-slate-200 md:pl-6 justify-end">
                         <button 
-                          onClick={() => handleToggle(flag._id, flag.isEnabled)}
+                          onClick={() => handleToggle(flag._id, flag)}
                           className={`relative p-3 rounded-xl transition-all duration-200 flex items-center justify-center ${
-                            flag.isEnabled 
+                            flag.environments?.production?.enabled 
                               ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 shadow-sm' 
                               : 'bg-white hover:bg-slate-50 text-slate-400 border border-slate-200 shadow-sm'
                           }`}
-                          title={flag.isEnabled ? "Disable flag" : "Enable flag"}
+                          title={flag.environments?.production?.enabled ? "Disable flag" : "Enable flag"}
                         >
                           <Power size={20} />
                         </button>

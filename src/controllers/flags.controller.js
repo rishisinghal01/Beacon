@@ -1,5 +1,7 @@
 import Flag from "../models/flag.model.js";
+import AuditLog from "../models/audit.model.js";
 import { evaluateFlag } from "../services/evaluation.service.js";
+import { publishFlagUpdate } from "../services/pubsub.service.js";
 
 export const createFlag = async (req, res) => {
   try {
@@ -12,6 +14,15 @@ export const createFlag = async (req, res) => {
       environments,
       createdBy: req.userId
     });
+
+    await AuditLog.create({
+      action: 'CREATE_FLAG',
+      flagId: flag._id,
+      userId: req.userId,
+      changes: { new: flag },
+      ipAddress: req.ip
+    });
+
     res.status(201).json(flag);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -31,11 +42,27 @@ export const getFlags = async (req, res) => {
 export const updateFlag = async (req, res) => {
   try {
     const { key, name, description, environments } = req.body;
+    
+    const oldFlag = await Flag.findById(req.params.id);
+    if (!oldFlag) return res.status(404).json({ error: "Flag not found" });
+
     const flag = await Flag.findByIdAndUpdate(
       req.params.id, 
       { key, name, description, environments }, 
       { new: true, runValidators: true }
     );
+
+    await AuditLog.create({
+      action: 'UPDATE_FLAG',
+      flagId: flag._id,
+      userId: req.userId,
+      changes: { old: oldFlag, new: flag },
+      ipAddress: req.ip
+    });
+
+    // Notify all SDKs via SSE that this flag changed
+    await publishFlagUpdate(flag.projectId, 'all', flag.key);
+
     res.status(200).json(flag);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -44,7 +71,20 @@ export const updateFlag = async (req, res) => {
 
 export const deleteFlag = async (req, res) => {
   try {
-    await Flag.findByIdAndDelete(req.params.id);
+    const flag = await Flag.findByIdAndDelete(req.params.id);
+    if (!flag) return res.status(404).json({ error: "Flag not found" });
+
+    await AuditLog.create({
+      action: 'DELETE_FLAG',
+      flagId: req.params.id,
+      userId: req.userId,
+      changes: { old: flag },
+      ipAddress: req.ip
+    });
+
+    // Notify clients of deletion
+    await publishFlagUpdate(flag.projectId, 'all', flag.key);
+
     res.status(200).json({ message: "Deleted" });
   } catch (err) {
     res.status(500).json({ error: err.message });
