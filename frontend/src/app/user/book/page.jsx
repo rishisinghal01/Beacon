@@ -82,11 +82,6 @@ export default function BookRidePage() {
       
       let estimatedFare = Math.round(dist * rate + 20); // base fare 20
       
-      // APPLY SURGE PRICING FLAG
-      if (isFlagEnabled("surge-pricing")) {
-        estimatedFare = Math.round(estimatedFare * 1.5);
-      }
-      
       setFare(estimatedFare);
 
       // 3. Fetch available rides from backend
@@ -107,6 +102,27 @@ export default function BookRidePage() {
       setLoading(false);
     }
   };
+
+  React.useEffect(() => {
+    let intervalId;
+    if (step === 2 && pickupLocation && dropLocation) {
+      intervalId = setInterval(async () => {
+        try {
+          const partnersRes = await axios.get(
+            `/api/rides/available?vehicleType=${selectedVehicle}&lat=${pickupLocation.lat}&lng=${pickupLocation.lon}`
+          );
+          if (partnersRes.data.success) {
+            setAvailablePartners(partnersRes.data.data);
+          }
+        } catch (error) {
+          console.error("Auto-refresh error", error);
+        }
+      }, 3000);
+    }
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [step, selectedVehicle, pickupLocation, dropLocation]);
 
   return (
     <div className="h-screen w-full relative bg-gray-100 flex flex-col overflow-hidden font-sans">

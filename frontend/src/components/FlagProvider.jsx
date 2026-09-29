@@ -17,16 +17,12 @@ export const FlagProvider = ({ children }) => {
     // 1. Initial Fetch of all flags
     const fetchFlags = async () => {
       try {
-        // Backend SDK endpoint is on port 3000
-        const res = await fetch("http://localhost:3000/api/sdk/config");
+        const contextParam = encodeURIComponent(JSON.stringify({ key: "system" }));
+        const res = await fetch(`http://localhost:3000/api/flags/evaluate?environment=production&context=${contextParam}`);
         const data = await res.json();
         
-        if (data.success && data.flags) {
-          const flagMap = {};
-          data.flags.forEach((f) => {
-            flagMap[f.key] = f.isEnabled;
-          });
-          setFlags(flagMap);
+        if (data && !data.error) {
+          setFlags(data);
         }
       } catch (err) {
         console.error("Failed to fetch initial flags:", err);
@@ -43,13 +39,9 @@ export const FlagProvider = ({ children }) => {
     eventSource.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        if (data.type === "FLAG_UPDATED") {
-          const flag = data.flag;
-          setFlags((prev) => ({
-            ...prev,
-            [flag.key]: flag.isEnabled,
-          }));
-          console.log(`🚀 FLAG UPDATE RECEIVED: ${flag.key} is now ${flag.isEnabled ? "ON" : "OFF"}`);
+        if (data.flagKey) {
+          console.log(`🚀 FLAG UPDATE RECEIVED for: ${data.flagKey}. Fetching latest states...`);
+          fetchFlags();
         }
       } catch (e) {
         // Handle non-JSON messages (like the connection success message)

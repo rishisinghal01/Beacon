@@ -44,8 +44,14 @@ export async function POST(req) {
       assignedPartner = null; // Ignore dummy partner IDs
     }
 
+    // Fix for when admin is logged in (session sharing during demo)
+    let finalUserId = session.user.id;
+    if (finalUserId === "admin-system" || !mongoose.Types.ObjectId.isValid(finalUserId)) {
+      finalUserId = new mongoose.Types.ObjectId().toString(); // Create dummy ID for admin testing
+    }
+
     const newRide = await Ride.create({
-      user: session.user.id,
+      user: finalUserId,
       partner: assignedPartner || null,
       vehicleType,
       pickup,
@@ -63,7 +69,7 @@ export async function POST(req) {
   } catch (error) {
     console.error("Error requesting ride:", error);
     return NextResponse.json(
-      { success: false, message: "Server error" },
+      { success: false, message: error.message || "Server error" },
       { status: 500 },
     );
   }

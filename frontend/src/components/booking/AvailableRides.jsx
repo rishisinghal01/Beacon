@@ -18,14 +18,14 @@ export default function AvailableRides({
   const router = useRouter();
   const { isFlagEnabled } = useFlags();
 
-  const handleBook = (partnerId) => {
+  const handleBook = (partnerId, finalFare) => {
     // Navigate to checkout with URL params
     const params = new URLSearchParams({
       partnerId,
       vehicle: vehicleType,
       pickup: pickupName,
       drop: dropName,
-      fare: fare.toString(),
+      fare: finalFare.toString(),
       pickupLat: pickupLat.toString(),
       pickupLng: pickupLng.toString(),
       dropLat: dropLat.toString(),
@@ -167,11 +167,11 @@ export default function AvailableRides({
                   Est. Fare
                 </p>
                 <p className="text-2xl font-bold text-gray-900 leading-none">
-                  ₹ {fare}
+                  ₹ {isFlagEnabled("surge-pricing") ? Math.round(fare * 1.5) : fare}
                 </p>
               </div>
               <button
-                onClick={() => handleBook(partner._id)}
+                onClick={() => handleBook(partner._id, isFlagEnabled("surge-pricing") ? Math.round(fare * 1.5) : fare)}
                 className="bg-black text-white px-6 py-3 rounded-xl font-medium text-sm flex items-center gap-2 hover:bg-gray-800 transition"
               >
                 Book <Navigation size={14} className="rotate-90" />

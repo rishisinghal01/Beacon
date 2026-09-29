@@ -56,10 +56,17 @@ const evaluateCondition = (condition, context) => {
  * 5. Default Value
  */
 export const evaluateFlag = async (flag, context, environmentKey) => {
-  if (!flag || !flag.environments) return false;
+  if (!flag) return false;
+
+  // Backwards compatibility for legacy flags without environments
+  if (!flag.environments || flag.environments.size === 0) {
+    return flag.isEnabled || false;
+  }
 
   const envConfig = flag.environments.get(environmentKey);
-  if (!envConfig) return false; // Fallback
+  if (!envConfig) {
+    return flag.isEnabled || false; // Fallback
+  }
 
   if (!envConfig.enabled) {
     return false;
@@ -86,5 +93,7 @@ export const evaluateFlag = async (flag, context, environmentKey) => {
     return hashVal < threshold;
   }
 
-  return envConfig.defaultValue || false;
+  // If enabled is true, but no rollout or rules were specified/matched, 
+  // treat it as a global ON switch (100% rollout)
+  return true;
 };

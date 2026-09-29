@@ -182,7 +182,7 @@ export default function CheckoutPage() {
       }
     } catch (error) {
       console.error("Error submitting ride request", error);
-      alert("Something went wrong");
+      alert(error.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
     }
