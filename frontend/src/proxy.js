@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "./auth";
 
-const Public_routes = ["/"];
+const Public_routes = ["/", "/admin/login"];
 
-export async function middleware(req) {
+export async function proxy(req) {
   const { pathname } = req.nextUrl;
   if (
     pathname.startsWith("/_next") ||
@@ -31,23 +31,22 @@ export async function middleware(req) {
     }
   }
 
-  if (!session) {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
-
-  const role = session.user?.role;
   if (pathname.startsWith("/admin")) {
     if (pathname === "/admin/login") {
       // Allow access to the login page itself
-      if (role === "admin") {
+      if (session && session.user?.role === "admin") {
         return NextResponse.redirect(new URL("/admin/partners", req.url));
       }
       return NextResponse.next();
     }
 
-    if (role !== "admin") {
+    if (!session || session.user?.role !== "admin") {
       return NextResponse.redirect(new URL("/admin/login", req.url));
     }
+  }
+
+  if (!session) {
+    return NextResponse.redirect(new URL("/", req.url));
   }
 
   if (pathname.startsWith("/partner")) {
@@ -93,7 +92,11 @@ export async function middleware(req) {
       }
       return NextResponse.next();
     }
-    if (role != "partner") {
+    if (pathname.startsWith("/partner/kyc")) {
+      return NextResponse.next();
+    }
+    
+    if (session.user?.role != "partner") {
       return NextResponse.redirect(new URL("/", req.url));
     }
   }

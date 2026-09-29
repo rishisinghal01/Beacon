@@ -19,9 +19,10 @@ export const SocketProvider = ({ children }) => {
   useEffect(() => {
     // Only connect on the client side
     if (typeof window !== "undefined") {
-      const socketInstance = io(window.location.origin, {
-        path: "/socket.io",
-        addTrailingSlash: false,
+      // Connect to the dedicated Socket.IO server on port 3002
+      const socketUrl = window.location.protocol + "//" + window.location.hostname + ":3002";
+      const socketInstance = io(socketUrl, {
+        transports: ["websocket", "polling"],
       });
 
       socketInstance.on("connect", () => {

@@ -241,7 +241,8 @@ export default function PartnerReviewPage({ params }) {
                 <a
                   href={docs?.aadharUrl || "#"}
                   target="_blank"
-                  className="text-center text-xs font-semibold py-3 hover:bg-gray-50 transition border-t border-gray-200"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center text-xs font-semibold py-3 hover:bg-gray-50 transition border-t border-gray-200"
                 >
                   Open full document
                 </a>
@@ -268,7 +269,8 @@ export default function PartnerReviewPage({ params }) {
                 <a
                   href={docs?.licenseUrl || "#"}
                   target="_blank"
-                  className="text-center text-xs font-semibold py-3 hover:bg-gray-50 transition border-t border-gray-200"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center text-xs font-semibold py-3 hover:bg-gray-50 transition border-t border-gray-200"
                 >
                   Open full document
                 </a>
@@ -293,7 +295,8 @@ export default function PartnerReviewPage({ params }) {
                 <a
                   href={docs?.rcUrl || "#"}
                   target="_blank"
-                  className="text-center text-xs font-semibold py-3 hover:bg-gray-50 transition border-t border-gray-200"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center text-xs font-semibold py-3 hover:bg-gray-50 transition border-t border-gray-200"
                 >
                   Open full document
                 </a>
@@ -345,7 +348,8 @@ export default function PartnerReviewPage({ params }) {
                   <a
                     href={vehicle?.imageUrl || "#"}
                     target="_blank"
-                    className="block text-center text-xs font-semibold py-3 hover:bg-gray-50 transition border-t border-gray-200"
+                    rel="noopener noreferrer"
+                    className="block w-full text-center text-xs font-semibold py-3 hover:bg-gray-50 transition border-t border-gray-200"
                   >
                     Open full photo
                   </a>

@@ -6,6 +6,7 @@ import {
   Marker,
   Polyline,
   useMap,
+  useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -69,11 +70,21 @@ function MapUpdater({
   partnerLat,
   partnerLng,
   routeCoords,
+  onMapClick,
 }) {
   const map = useMap();
   const initialized = React.useRef(false);
 
+  useMapEvents({
+    click(e) {
+      if (onMapClick) onMapClick(e.latlng);
+    },
+  });
+
   useEffect(() => {
+    // Dynamic offset based on screen height (approx 35% of screen height)
+    const bottomOffset = typeof window !== 'undefined' ? window.innerHeight * 0.35 : 300;
+
     if (!initialized.current) {
       if (routeCoords && routeCoords.length > 0) {
         const bounds = L.latLngBounds(routeCoords);
@@ -81,8 +92,8 @@ function MapUpdater({
           bounds.extend([partnerLat, partnerLng]);
         }
         map.fitBounds(bounds, {
-          paddingBottomRight: [50, 350],
-          paddingTopLeft: [50, 100],
+          paddingBottomRight: [50, bottomOffset], 
+          paddingTopLeft: [50, 50],
         });
         initialized.current = true;
       } else if (pickupLat && pickupLng && dropLat && dropLng) {
@@ -94,8 +105,8 @@ function MapUpdater({
           bounds.extend([partnerLat, partnerLng]);
         }
         map.fitBounds(bounds, {
-          paddingBottomRight: [50, 350],
-          paddingTopLeft: [50, 100],
+          paddingBottomRight: [50, bottomOffset],
+          paddingTopLeft: [50, 50],
         });
         initialized.current = true;
       } else if (pickupLat && pickupLng) {
@@ -103,10 +114,13 @@ function MapUpdater({
         initialized.current = true;
       }
     } else {
-      // Just smoothly pan if the partner moves significantly (but don't force zoom lock)
+      // Smoothly pan if the partner moves significantly
       if (partnerLat && partnerLng) {
-        // map.panTo([partnerLat, partnerLng]);
-        // We let the user pan freely instead of constantly forcing panTo
+        const currentZoom = map.getZoom();
+        const targetPoint = map.project([partnerLat, partnerLng], currentZoom);
+        targetPoint.y += (bottomOffset * 0.8); // ADD offset to target Y (moves map center down -> pushes car UP on screen)
+        const offsetLatLng = map.unproject(targetPoint, currentZoom);
+        map.panTo(offsetLatLng, { animate: true, duration: 1 });
       }
     }
   }, [
@@ -123,6 +137,7 @@ function MapUpdater({
   return null;
 }
 
+
 export default function Map({
   pickupLat,
   pickupLng,
@@ -131,6 +146,7 @@ export default function Map({
   partnerLat,
   partnerLng,
   routeCoords,
+  onMapClick,
 }) {
   const defaultCenter = [28.6139, 77.209]; // New Delhi default
 
@@ -142,9 +158,11 @@ export default function Map({
         style={{ width: "100%", height: "100%" }}
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
+
+
 
         {pickupLat && pickupLng && (
           <Marker position={[pickupLat, pickupLng]} icon={pickupIcon} />
@@ -181,6 +199,7 @@ export default function Map({
           partnerLat={partnerLat}
           partnerLng={partnerLng}
           routeCoords={routeCoords}
+          onMapClick={onMapClick}
         />
       </MapContainer>
     </div>

@@ -34,7 +34,7 @@ export default function PartnerDashboard() {
 
   const fetchRequests = async () => {
     try {
-      const res = await axios.get("/api/partner/rides");
+      const res = await axios.get(`/api/partner/rides?t=${Date.now()}`);
       if (res.data.success) {
         setRequests(res.data.data);
       }
@@ -55,6 +55,31 @@ export default function PartnerDashboard() {
       }
     }
   }, [isLive, socket]);
+
+  // Update real-time location to the backend
+  useEffect(() => {
+    const updateLocation = async () => {
+      try {
+        if (isLive) {
+          const lat = currentLocation ? currentLocation.lat : 28.6139; // Default Delhi if missing
+          const lng = currentLocation ? currentLocation.lng : 77.2090;
+
+          await axios.post("/api/partner/location", {
+            lat,
+            lng,
+            isOnline: true,
+          });
+        } else {
+          await axios.post("/api/partner/location", {
+            isOnline: false,
+          });
+        }
+      } catch (err) {
+        console.error("Failed to update location to DB", err);
+      }
+    };
+    updateLocation();
+  }, [isLive, currentLocation]);
 
   const handleResponse = async (rideId, status) => {
     try {
@@ -90,6 +115,12 @@ export default function PartnerDashboard() {
           }
           dropLat={activeRequest?.drop?.lat}
           dropLng={activeRequest?.drop?.lng}
+          partnerLat={currentLocation?.lat}
+          partnerLng={currentLocation?.lng}
+          onMapClick={(latlng) => {
+            setCurrentLocation({ lat: latlng.lat, lng: latlng.lng });
+            alert("Demo Location Set! Go Online to receive rides here.");
+          }}
         />
       </div>
 

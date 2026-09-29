@@ -68,9 +68,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async signIn({ user, account }) {
       if (account?.provider == "google") {
         await connectDb();
-        const dbuser = await User.findOne({ email: user.email });
+        let dbuser = await User.findOne({ email: user.email });
         if (!dbuser) {
-          await User.create({
+          dbuser = await User.create({
             name: user.name,
             email: user.email,
           });
@@ -102,7 +102,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   }, // help us to set cookies or another things when we came to login page
   pages: {
     signIn: "/signin",
-    error: "signin",
+    error: "/signin",
   },
   session: {
     strategy: "jwt",

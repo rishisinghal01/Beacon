@@ -22,10 +22,25 @@ export default function LocationSearch({
       }
       setLoading(true);
       try {
+        // Using Photon (Komoot) API - Much better autocomplete than Nominatim, 100% Free
         const res = await axios.get(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${query}&countrycodes=in&limit=5`,
+          `https://photon.komoot.io/api/?q=${query}&limit=5`
         );
-        setSuggestions(res.data);
+        
+        // Map GeoJSON format to the format our app expects
+        const formattedSuggestions = res.data.features.map(f => {
+          const props = f.properties;
+          const addressParts = [props.name, props.street, props.city, props.state, props.country].filter(Boolean);
+          
+          return {
+            lat: f.geometry.coordinates[1].toString(),
+            lon: f.geometry.coordinates[0].toString(),
+            display_name: addressParts.join(", "),
+            original_name: props.name || addressParts[0]
+          };
+        });
+        
+        setSuggestions(formattedSuggestions);
       } catch (error) {
         console.error("Error fetching locations", error);
       } finally {

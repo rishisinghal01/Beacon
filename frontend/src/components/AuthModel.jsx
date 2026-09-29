@@ -188,15 +188,15 @@ function AuthModel({ open, onclose }) {
                         </button>
                       </div>
 
-                      <p className="mt-6 text-center text-sm text-gray-500 ">
+                      <div className="mt-6 text-center text-sm text-gray-500 ">
                         Dont't have an account?{" "}
-                        <div
-                          className="text-black font-medium hover:underline "
+                        <button
+                          className="text-black font-medium hover:underline cursor-pointer"
                           onClick={() => setstep("signup")}
                         >
                           Sign Up
-                        </div>{" "}
-                      </p>
+                        </button>{" "}
+                      </div>
                     </motion.div>
                   )}
                   {step == "signup" && (
@@ -257,15 +257,15 @@ function AuthModel({ open, onclose }) {
                         </button>
                       </div>
 
-                      <p className="mt-6 text-center text-sm text-gray-500 ">
+                      <div className="mt-6 text-center text-sm text-gray-500 ">
                         Already have an account?{" "}
-                        <div
-                          className="text-black font-medium hover:underline "
+                        <button
+                          className="text-black font-medium hover:underline cursor-pointer"
                           onClick={() => setstep("login")}
                         >
                           Login
-                        </div>{" "}
-                      </p>
+                        </button>{" "}
+                      </div>
                     </motion.div>
                   )}
 

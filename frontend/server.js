@@ -14,6 +14,10 @@ app.prepare().then(() => {
   const server = createServer(async (req, res) => {
     try {
       const parsedUrl = parse(req.url, true);
+      // console.log("Request URL:", req.url, "Pathname:", parsedUrl.pathname);
+      if (parsedUrl.pathname && parsedUrl.pathname.startsWith('/socket.io')) {
+        return;
+      }
       await handle(req, res, parsedUrl);
     } catch (err) {
       console.error('Error occurred handling', req.url, err);
@@ -22,11 +26,17 @@ app.prepare().then(() => {
     }
   });
 
-  const io = new Server(server, {
+  // Run Socket.IO on a completely separate port (3002) to avoid Next.js 404 conflicts
+  const socketServer = createServer();
+  const io = new Server(socketServer, {
     cors: {
       origin: "*",
       methods: ["GET", "POST"]
     }
+  });
+  
+  socketServer.listen(3002, () => {
+    console.log('> Socket.IO Server ready on http://localhost:3002');
   });
 
   io.on('connection', (socket) => {
@@ -46,6 +56,7 @@ app.prepare().then(() => {
 
     // Live tracking channel (Partner simulator -> emits 'driverLocationUpdate', Users listen for it)
     socket.on('driverLocationUpdate', (data) => {
+      console.log('Received driverLocationUpdate:', data);
       socket.broadcast.emit('driverLocationUpdate', data);
     });
 

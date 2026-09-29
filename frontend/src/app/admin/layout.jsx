@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   ShieldAlert,
+  Settings,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -37,6 +38,7 @@ export default function AdminLayout({ children }) {
     { name: "Dashboard", icon: LayoutDashboard, href: "/admin" },
     { name: "Partners", icon: Users, href: "/admin/partners" },
     { name: "KYC Review", icon: UserCheck, href: "/admin/kyc" },
+    { name: "Beacon Flags", icon: Settings, href: "/admin-panel" },
   ];
 
   const handleLogout = async () => {

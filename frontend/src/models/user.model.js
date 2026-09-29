@@ -42,6 +42,14 @@ const userSchema = new mongoose.Schema(
       enum: ["pending", "completed", "failed"],
       default: "pending",
     },
+    lastLocation: {
+      lat: Number,
+      lng: Number,
+    },
+    isOnline: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );

@@ -20,7 +20,7 @@ export async function GET(req, { params }) {
     // Find the ride and populate user and partner details
     const ride = await Ride.findById(rideId)
       .populate("user", "name mobileNumber")
-      .populate("partner", "name mobileNumber");
+      .populate("partner", "name mobileNumber lastLocation");
     if (!ride) {
       return NextResponse.json(
         { success: false, message: "Ride not found" },

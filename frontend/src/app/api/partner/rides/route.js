@@ -3,6 +3,8 @@ import connectDb from "@/lib/db";
 import Ride from "@/models/ride.model";
 import { auth } from "@/auth";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req) {
   try {
     const session = await auth();
@@ -18,7 +20,7 @@ export async function GET(req) {
     const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
 
     const pendingRides = await Ride.find({
-      $or: [{ partner: session.user.id }, { partner: null }],
+      $or: [{ partner: session.user.id }, { partner: session.user._id }],
       status: "pending",
       createdAt: { $gte: fifteenMinutesAgo },
     })

@@ -2,14 +2,17 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Settings, ShieldAlert, Power, Users, Search, Plus, Trash2, Activity, Zap, CheckCircle2 } from 'lucide-react';
+import { Settings, ShieldAlert, Power, Users, Search, Plus, Trash2, Activity, Zap, CheckCircle2, ArrowLeft } from 'lucide-react';
 
 import { useSelector } from 'react-redux';
+
+import { useSession } from 'next-auth/react';
 
 const API_URL = 'http://localhost:3000/api/flags';
 
 export default function Dashboard() {
   const { userData } = useSelector((state) => state.user);
+  const { data: session } = useSession();
   const [flags, setFlags] = useState([]);
   const [newFlagName, setNewFlagName] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -105,7 +108,9 @@ export default function Dashboard() {
   const filteredFlags = flags.filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()));
   const activeFlagsCount = flags.filter(f => f.environments?.production?.enabled).length;
 
-  if (!userData || userData.role !== 'admin') {
+  const isAdmin = (userData && userData.role === 'admin') || (session && session?.user?.role === 'admin');
+
+  if (!isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="text-center p-8 bg-white rounded-2xl shadow-sm border border-slate-200">
@@ -145,7 +150,10 @@ export default function Dashboard() {
               <Settings size={18} />
               <span>Flags Dashboard</span>
             </a>
-
+            <a href="/admin" className="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all mt-4 border border-transparent hover:border-slate-200">
+              <ArrowLeft size={18} />
+              <span>Back to Drivio Admin</span>
+            </a>
           </nav>
         </div>
 

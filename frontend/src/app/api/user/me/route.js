@@ -14,6 +14,15 @@ export async function GET(req) {
         { status: 400 },
       );
     }
+    if (session.user.email === "admin@drivio.com") {
+      return Response.json({
+        _id: "admin-system",
+        name: "System Admin",
+        email: "admin@drivio.com",
+        role: "admin",
+      }, { status: 200 });
+    }
+
     const user = await User.findOne({ email: session.user.email });
     if (!user) {
       return Response.json(

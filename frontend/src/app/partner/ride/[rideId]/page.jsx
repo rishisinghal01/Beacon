@@ -21,7 +21,7 @@ export default function PartnerRideTracking() {
   const [hasArrived, setHasArrived] = useState(false);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationIndex, setSimulationIndex] = useState(0);
-  const { socket } = useSocket();
+  const { socket, isConnected } = useSocket();
 
   // Fetch ride details
   useEffect(() => {
@@ -264,6 +264,11 @@ export default function PartnerRideTracking() {
             {isSimulating ? "🚗 Simulating Driving..." : "▶️ Simulate Driving"}
           </button>
         )}
+        
+        {/* DEBUG OVERLAY */}
+        <div className="bg-red-500 text-white text-xs font-mono p-2 rounded shadow mt-2">
+          DEBUG: Socket {isConnected ? "ON" : "OFF"} | LAT: {currentLocation?.lat?.toFixed(5)} | LNG: {currentLocation?.lng?.toFixed(5)}
+        </div>
       </div>
 
       {/* Bottom Information Card */}

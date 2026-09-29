@@ -23,13 +23,15 @@ const connectDb = async () => {
   if (!cached.promise) {
     // if this is a complete new connection then make this connection and store in cached
     console.log("New Connection returned");
-    cached.promise = mongoose.connect(mongdodb_url).then((c) => c.connection);
+    cached.promise = mongoose.connect(mongdodb_url, { serverSelectionTimeoutMS: 5000 }).then((c) => c.connection);
   }
   try {
     const conn = await cached.promise; // if connection is under progress then we wait for its completion then return connection
     return conn;
   } catch (error) {
-    console.log(error);
+    console.error("MongoDB Connection Error:", error);
+    cached.promise = null;
+    throw error;
   }
 };
 export default connectDb;

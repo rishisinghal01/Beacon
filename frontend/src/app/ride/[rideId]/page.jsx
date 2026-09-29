@@ -15,15 +15,19 @@ export default function UserRideTracking() {
   const [ride, setRide] = useState(null);
   const [routeCoords, setRouteCoords] = useState([]);
   const [etaMin, setEtaMin] = useState(null);
-  const { socket } = useSocket();
+  const { socket, isConnected } = useSocket();
 
   useEffect(() => {
     const fetchStatus = async () => {
       try {
         const res = await axios.get(`/api/rides/${rideId}/status`);
         if (res.data.success) {
-          setRide(res.data.data);
-          if (res.data.data.status === "completed") {
+          const fetchedRide = res.data.data;
+          if (fetchedRide.partner?.lastLocation) {
+            fetchedRide.driverLocation = fetchedRide.partner.lastLocation;
+          }
+          setRide(fetchedRide);
+          if (fetchedRide.status === "completed") {
             alert("Ride Completed!");
             router.push("/");
           }
@@ -44,10 +48,13 @@ export default function UserRideTracking() {
       // Listen for ultra-fast live GPS location updates from driver
       socket.on("driverLocationUpdate", (data) => {
         if (data.rideId === rideId) {
-          setRide((prev) => ({
-            ...prev,
-            driverLocation: { lat: data.lat, lng: data.lng },
-          }));
+          setRide((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              driverLocation: { lat: data.lat, lng: data.lng },
+            };
+          });
         }
       });
       return () => {
@@ -139,6 +146,11 @@ export default function UserRideTracking() {
               <span className="text-xl">{ride.otp}</span>
             </div>
           )}
+          
+        {/* DEBUG OVERLAY */}
+        <div className="bg-red-500 text-white text-xs font-mono p-2 rounded shadow mt-2">
+          DEBUG: Socket {isConnected ? "ON" : "OFF"} | LAT: {ride.driverLocation?.lat?.toFixed(5)} | LNG: {ride.driverLocation?.lng?.toFixed(5)}
+        </div>
       </div>
 
       {/* Bottom Information Card */}
