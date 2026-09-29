@@ -142,8 +142,8 @@ function VehicleSlider() {
                 >
                   <motion.div
                     animate={{
-                      backgroundColor: isHovered ? "#0909b" : "#ffff",
-                      borderColor: isHovered ? "#0909b" : "#e4e4e7",
+                      backgroundColor: isHovered ? "#09090b" : "#ffffff",
+                      borderColor: isHovered ? "#09090b" : "#e4e4e7",
                       boxShadow: isHovered
                         ? "0 24px 56px rgba(0,0,0,0.2)"
                         : "0 2px 16px rgba(0,0,0,0.06)",
