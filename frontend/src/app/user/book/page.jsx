@@ -8,11 +8,14 @@ import VehicleSelection from "@/components/booking/VehicleSelection";
 import LocationSearch from "@/components/booking/LocationSearch";
 import AvailableRides from "@/components/booking/AvailableRides";
 
+import { useFlags } from "@/components/FlagProvider";
+
 // Dynamically import Map to avoid SSR issues
 const Map = dynamic(() => import("@/components/Map"), { ssr: false });
 
 export default function BookRidePage() {
   const router = useRouter();
+  const { isFlagEnabled } = useFlags();
   const [step, setStep] = useState(1);
   const [selectedVehicle, setSelectedVehicle] = useState("bike");
   const [mobileNumber, setMobileNumber] = useState("");
@@ -66,7 +69,7 @@ export default function BookRidePage() {
         );
       }
 
-      // 2. Calculate estimated fare
+    // 2. Calculate estimated fare
       const dist = calculateDistance(
         parseFloat(pickupLocation.lat),
         parseFloat(pickupLocation.lon),
@@ -76,7 +79,14 @@ export default function BookRidePage() {
       let rate = 15; // default car
       if (selectedVehicle === "bike") rate = 10;
       if (selectedVehicle === "loading") rate = 25;
-      const estimatedFare = Math.round(dist * rate + 20); // base fare 20
+      
+      let estimatedFare = Math.round(dist * rate + 20); // base fare 20
+      
+      // APPLY SURGE PRICING FLAG
+      if (isFlagEnabled("surge-pricing")) {
+        estimatedFare = Math.round(estimatedFare * 1.5);
+      }
+      
       setFare(estimatedFare);
 
       // 3. Fetch available rides from backend
@@ -143,7 +153,14 @@ export default function BookRidePage() {
               <ArrowLeft size={20} />
             </button>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Book a Ride</h1>
+              <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                Book a Ride
+                {isFlagEnabled("surge-pricing") && (
+                  <span className="text-[10px] bg-red-100 text-red-600 px-2 py-0.5 rounded uppercase tracking-widest animate-pulse">
+                    ⚡ Surge
+                  </span>
+                )}
+              </h1>
               <p className="text-xs text-gray-500">Fill in the details below</p>
             </div>
             <div className="ml-auto flex gap-1">

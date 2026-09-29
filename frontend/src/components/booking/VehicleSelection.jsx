@@ -1,15 +1,26 @@
 import React from "react";
 import { Bike, Car, Truck, CheckCircle2 } from "lucide-react";
+import { useFlags } from "@/components/FlagProvider";
 
-const vehicles = [
-  { id: "bike", name: "Bike", desc: "Quick & affordable", icon: Bike },
+const allVehicles = [
+  { id: "bike", name: "Bike", desc: "Quick & affordable", icon: Bike, flag: "enable-bike-rides" },
   { id: "auto", name: "Auto", desc: "Everyday rides", icon: Car },
   { id: "car", name: "Car", desc: "Comfort rides", icon: Car },
-  { id: "loading", name: "Loading", desc: "Small cargo", icon: Truck },
-  { id: "truck", name: "Truck", desc: "Heavy transport", icon: Truck },
+  { id: "loading", name: "Loading", desc: "Small cargo", icon: Truck, flag: "enable-cargo-rides" },
+  { id: "truck", name: "Truck", desc: "Heavy transport", icon: Truck, flag: "enable-cargo-rides" },
 ];
 
 export default function VehicleSelection({ selected, onSelect }) {
+  const { isFlagEnabled } = useFlags();
+
+  // Filter vehicles based on feature flags. 
+  // If a vehicle doesn't have a flag, it's always shown.
+  // If it has a flag, it is ONLY shown if the flag is enabled.
+  const visibleVehicles = allVehicles.filter(v => {
+    if (!v.flag) return true;
+    return isFlagEnabled(v.flag);
+  });
+
   return (
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-4">
@@ -22,7 +33,7 @@ export default function VehicleSelection({ selected, onSelect }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {vehicles.map((v) => {
+        {visibleVehicles.map((v) => {
           const isSelected = selected === v.id;
           return (
             <div

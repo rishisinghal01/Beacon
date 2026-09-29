@@ -2,6 +2,8 @@ import React from "react";
 import { Star, MapPin, Navigation } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { useFlags } from "@/components/FlagProvider";
+
 export default function AvailableRides({
   vehicleType,
   partners,
@@ -14,6 +16,7 @@ export default function AvailableRides({
   dropLng,
 }) {
   const router = useRouter();
+  const { isFlagEnabled } = useFlags();
 
   const handleBook = (partnerId) => {
     // Navigate to checkout with URL params
@@ -73,8 +76,13 @@ export default function AvailableRides({
 
       <div className="flex justify-between items-end mb-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
             {partners.length} Available
+            {isFlagEnabled("ai-matchmaking") && (
+              <span className="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full flex items-center gap-1 font-bold animate-pulse">
+                <Star size={10} className="fill-indigo-700" /> AI MATCHED
+              </span>
+            )}
           </h2>
           <p className="text-sm text-gray-500 capitalize">
             {vehicleType} rides near your pickup
@@ -92,11 +100,15 @@ export default function AvailableRides({
             key={partner._id}
             className="border-2 border-gray-100 rounded-3xl p-4 relative overflow-hidden transition hover:border-gray-200"
           >
-            {idx === 0 && (
+            {isFlagEnabled("ai-matchmaking") && idx === 0 ? (
+              <div className="absolute top-0 left-0 bg-indigo-600 text-white text-[10px] font-bold px-3 py-1 rounded-br-xl flex items-center gap-1">
+                ✦ AI PREDICTIVE MATCH
+              </div>
+            ) : idx === 0 ? (
               <div className="absolute top-0 left-0 bg-black text-white text-[10px] font-bold px-3 py-1 rounded-br-xl flex items-center gap-1">
                 ✦ BEST PICK
               </div>
-            )}
+            ) : null}
 
             <div className="flex gap-4 mt-4">
               <div className="w-24 h-24 bg-gray-50 rounded-2xl flex-shrink-0 relative flex flex-col items-center justify-center p-2">

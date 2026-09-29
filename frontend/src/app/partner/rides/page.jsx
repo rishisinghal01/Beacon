@@ -6,6 +6,7 @@ import { MapPin, Navigation, Power } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSocket } from "@/components/SocketProvider";
 import Sidebar from "@/components/Sidebar";
+import { useFlags } from "@/components/FlagProvider";
 
 const Map = dynamic(() => import("@/components/Map"), { ssr: false });
 
@@ -15,6 +16,8 @@ export default function PartnerDashboard() {
   const [currentLocation, setCurrentLocation] = useState(null);
   const router = useRouter();
   const { socket } = useSocket();
+  const { isFlagEnabled } = useFlags();
+  const isDarkUi = isFlagEnabled("new-partner-ui");
 
   // Get Partner's current GPS location on mount
   useEffect(() => {
@@ -138,42 +141,42 @@ export default function PartnerDashboard() {
       </div>
 
       {/* BOTTOM SHEET CONTROLS */}
-      <div className="absolute bottom-0 w-full bg-white rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] p-6 z-[1000] transition-all duration-500">
-        <div className="w-12 h-1 bg-gray-200 rounded-full mx-auto mb-6"></div>
+      <div className={`absolute bottom-0 w-full rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.1)] p-6 z-[1000] transition-all duration-500 ${isDarkUi ? 'bg-gray-900 text-white' : 'bg-white text-gray-900'}`}>
+        <div className={`w-12 h-1 rounded-full mx-auto mb-6 ${isDarkUi ? 'bg-gray-700' : 'bg-gray-200'}`}></div>
 
         {!isLive ? (
           <div className="flex flex-col items-center pb-6">
-            <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-6">
-              <Power size={32} className="text-gray-300" />
+            <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 ${isDarkUi ? 'bg-gray-800' : 'bg-gray-50'}`}>
+              <Power size={32} className={isDarkUi ? 'text-gray-500' : 'text-gray-300'} />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            <h2 className="text-2xl font-bold mb-2">
               You are offline
             </h2>
-            <p className="text-gray-500 text-sm mb-8">
+            <p className={`text-sm mb-8 ${isDarkUi ? 'text-gray-400' : 'text-gray-500'}`}>
               Go online to start receiving ride requests
             </p>
             <button
               onClick={() => setIsLive(true)}
-              className="w-full bg-black text-white py-4 rounded-xl font-bold text-lg hover:bg-gray-800 transition shadow-lg"
+              className={`w-full py-4 rounded-xl font-bold text-lg transition shadow-lg ${isDarkUi ? 'bg-white text-black hover:bg-gray-200' : 'bg-black text-white hover:bg-gray-800'}`}
             >
               GO LIVE
             </button>
           </div>
         ) : !activeRequest ? (
           <div className="flex flex-col items-center pb-6">
-            <div className="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mb-6 relative">
+            <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 relative ${isDarkUi ? 'bg-green-900/30' : 'bg-green-50'}`}>
               <div className="absolute inset-0 bg-green-400 rounded-full animate-ping opacity-20"></div>
               <Navigation size={32} className="text-green-500" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            <h2 className="text-2xl font-bold mb-2">
               Finding Riders...
             </h2>
-            <p className="text-gray-500 text-sm mb-8">
+            <p className={`text-sm mb-8 ${isDarkUi ? 'text-gray-400' : 'text-gray-500'}`}>
               Stay in active areas to get more requests
             </p>
             <button
               onClick={() => setIsLive(false)}
-              className="w-full bg-gray-100 text-red-500 py-4 rounded-xl font-bold text-lg hover:bg-gray-200 transition"
+              className={`w-full py-4 rounded-xl font-bold text-lg transition ${isDarkUi ? 'bg-gray-800 text-red-400 hover:bg-gray-700' : 'bg-gray-100 text-red-500 hover:bg-gray-200'}`}
             >
               GO OFFLINE
             </button>
@@ -185,39 +188,39 @@ export default function PartnerDashboard() {
                 <p className="text-[10px] font-bold text-green-500 uppercase tracking-widest mb-1">
                   New Request
                 </p>
-                <h2 className="text-2xl font-bold text-gray-900">
+                <h2 className="text-2xl font-bold">
                   ₹ {activeRequest.fare}
                 </h2>
               </div>
               <div className="text-right">
-                <p className="text-sm font-bold text-gray-700">
+                <p className={`text-sm font-bold ${isDarkUi ? 'text-gray-200' : 'text-gray-700'}`}>
                   {Math.round(activeRequest.fare / 15)} km
                 </p>
-                <p className="text-[10px] text-gray-400 font-bold uppercase">
+                <p className={`text-[10px] font-bold uppercase ${isDarkUi ? 'text-gray-500' : 'text-gray-400'}`}>
                   Est. Distance
                 </p>
               </div>
             </div>
 
             <div className="space-y-4 mb-8">
-              <div className="flex items-start gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
-                <MapPin size={18} className="text-black mt-0.5 shrink-0" />
+              <div className={`flex items-start gap-3 p-3 rounded-xl border ${isDarkUi ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-100'}`}>
+                <MapPin size={18} className={`mt-0.5 shrink-0 ${isDarkUi ? 'text-gray-300' : 'text-black'}`} />
                 <div>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                  <p className={`text-[10px] font-bold uppercase tracking-widest ${isDarkUi ? 'text-gray-500' : 'text-gray-400'}`}>
                     Pickup
                   </p>
-                  <p className="text-sm font-medium text-gray-900 mt-1 line-clamp-1">
+                  <p className="text-sm font-medium mt-1 line-clamp-1">
                     {activeRequest.pickup.address}
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
-                <Navigation size={18} className="text-black mt-0.5 shrink-0" />
+              <div className={`flex items-start gap-3 p-3 rounded-xl border ${isDarkUi ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-100'}`}>
+                <Navigation size={18} className={`mt-0.5 shrink-0 ${isDarkUi ? 'text-gray-300' : 'text-black'}`} />
                 <div>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                  <p className={`text-[10px] font-bold uppercase tracking-widest ${isDarkUi ? 'text-gray-500' : 'text-gray-400'}`}>
                     Drop
                   </p>
-                  <p className="text-sm font-medium text-gray-900 mt-1 line-clamp-1">
+                  <p className="text-sm font-medium mt-1 line-clamp-1">
                     {activeRequest.drop.address}
                   </p>
                 </div>
@@ -227,15 +230,15 @@ export default function PartnerDashboard() {
             <div className="flex gap-3">
               <button
                 onClick={() => handleResponse(activeRequest._id, "rejected")}
-                className="flex-1 py-4 rounded-xl font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 transition"
+                className={`flex-1 py-4 rounded-xl font-bold transition ${isDarkUi ? 'text-gray-300 bg-gray-800 hover:bg-gray-700' : 'text-gray-700 bg-gray-100 hover:bg-gray-200'}`}
               >
                 Reject
               </button>
               <button
                 onClick={() => handleResponse(activeRequest._id, "accepted")}
-                className="flex-[2] py-4 rounded-xl font-bold text-white bg-black hover:bg-gray-800 transition shadow-lg relative overflow-hidden"
+                className={`flex-[2] py-4 rounded-xl font-bold transition shadow-lg relative overflow-hidden ${isDarkUi ? 'text-black bg-white hover:bg-gray-200' : 'text-white bg-black hover:bg-gray-800'}`}
               >
-                <div className="absolute inset-0 bg-white opacity-20 w-12 animate-[slide_1.5s_infinite_ease-in-out] -skew-x-12"></div>
+                <div className={`absolute inset-0 opacity-20 w-12 animate-[slide_1.5s_infinite_ease-in-out] -skew-x-12 ${isDarkUi ? 'bg-black' : 'bg-white'}`}></div>
                 Accept Ride
               </button>
             </div>

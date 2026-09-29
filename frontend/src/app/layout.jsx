@@ -3,6 +3,7 @@ import "./globals.css";
 import Provider from "@/lib/Provider";
 import ReduxProvider from "@/redux/ReduxProvider";
 import { SocketProvider } from "@/components/SocketProvider";
+import { FlagProvider } from "@/components/FlagProvider";
 import Inituser from "@/Inituser";
 
 const geistSans = Geist({
@@ -28,12 +29,14 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
         <Provider>
-          <SocketProvider>
-            <ReduxProvider>
-              <Inituser />
-              {children}
-            </ReduxProvider>
-          </SocketProvider>
+          <FlagProvider>
+            <SocketProvider>
+              <ReduxProvider>
+                <Inituser />
+                {children}
+              </ReduxProvider>
+            </SocketProvider>
+          </FlagProvider>
         </Provider>
       </body>
     </html>
