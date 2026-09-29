@@ -56,6 +56,8 @@ function Nav() {
           />
           <div className="hidden md:flex items-center gap-10">
             {nav_items.map((item, idx) => {
+              if (item === "Admin Panel" && userData?.role !== "admin") return null;
+              
               let hfre = "/";
               if (item === "Bookings") hfre = "/user/rides";
               else if (item === "About Us") hfre = "/about";
@@ -250,6 +252,8 @@ function Nav() {
             >
               <div className=" flex flex-col divide-y divide-white/10">
                 {nav_items.map((item, idx) => {
+                  if (item === "Admin Panel" && userData?.role !== "admin") return null;
+
                   let hfre = "/";
                   if (item === "Bookings") hfre = "/user/rides";
                   else if (item === "About Us") hfre = "/about";

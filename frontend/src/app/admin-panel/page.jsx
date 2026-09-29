@@ -4,9 +4,12 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, ShieldAlert, Power, Users, Search, Plus, Trash2, Activity, Zap, CheckCircle2 } from 'lucide-react';
 
+import { useSelector } from 'react-redux';
+
 const API_URL = 'http://localhost:3000/api/flags';
 
 export default function Dashboard() {
+  const { userData } = useSelector((state) => state.user);
   const [flags, setFlags] = useState([]);
   const [newFlagName, setNewFlagName] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -101,6 +104,19 @@ export default function Dashboard() {
 
   const filteredFlags = flags.filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()));
   const activeFlagsCount = flags.filter(f => f.environments?.production?.enabled).length;
+
+  if (!userData || userData.role !== 'admin') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="text-center p-8 bg-white rounded-2xl shadow-sm border border-slate-200">
+          <ShieldAlert size={64} className="mx-auto text-red-500 mb-6" />
+          <h2 className="text-3xl font-bold text-slate-800 tracking-tight">Access Denied</h2>
+          <p className="text-slate-500 mt-3 font-medium">Only administrators can access the Beacon Dashboard.</p>
+          <p className="text-sm text-slate-400 mt-2">Please login with an admin account.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex overflow-hidden">
